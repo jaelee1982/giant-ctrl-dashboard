@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agents - Giant Korea Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --border-glow: #00e5ff;
+            --accent-cyan: #00e5ff;
+            --accent-gold: #fbbf24;
+            --accent-pink: #f472b6;
+            --accent-green: #34d399;
+            --accent-red: #ef4444;
+            --accent-purple: #a78bfa;
+            --text-primary: #f0f9ff;
+            --text-secondary: #cbd5e1;
+            --border-color: #1e293b;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(0deg, transparent 24%, rgba(0, 229, 255, 0.05) 25%, rgba(0, 229, 255, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 229, 255, 0.05) 75%, rgba(0, 229, 255, 0.05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(0, 229, 255, 0.05) 25%, rgba(0, 229, 255, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 229, 255, 0.05) 75%, rgba(0, 229, 255, 0.05) 76%, transparent 77%, transparent);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 62px;
+            height: 100vh;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .logo-main {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .logo-sub {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent-gold);
+        }
+
+        .nav-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-size: 18px;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+            color: var(--accent-cyan);
+        }
+
+        .nav-item.active {
+            background-color: var(--bg-card);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5), inset 0 0 15px rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+        }
+
+        .main-container {
+            margin-left: 62px;
+            padding: 32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .agent-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .agent-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.3), inset 0 0 20px rgba(0, 229, 255, 0.05);
+            transform: translateY(-4px);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .agent-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background-color: rgba(0, 229, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+        }
+
+        .agent-card:nth-child(2) .agent-icon {
+            background-color: rgba(244, 114, 182, 0.1);
+            border-color: var(--accent-pink);
+        }
+
+        .agent-card:nth-child(3) .agent-icon {
+            background-color: rgba(52, 211, 153, 0.1);
+            border-color: var(--accent-green);
+        }
+
+        .agent-card:nth-child(4) .agent-icon {
+            background-color: rgba(251, 191, 36, 0.1);
+            border-color: var(--accent-gold);
+        }
+
+        .agent-card:nth-child(5) .agent-icon {
+            background-color: rgba(167, 139, 250, 0.1);
+            border-color: var(--accent-purple);
+        }
+
+        .agent-info h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .agent-status {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .agent-status.active {
+            color: var(--accent-green);
+        }
+
+        .agent-status.idle {
+            color: var(--accent-gold);
+        }
+
+        .agent-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .progress-container {
+            margin: 16px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(0, 229, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .agent-card:nth-child(2) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
+        }
+
+        .agent-card:nth-child(3) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+        }
+
+        .agent-card:nth-child(4) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-pink));
+        }
+
+        .agent-card:nth-child(5) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+        }
+
+        .agent-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        .agent-card:nth-child(2) .metric-value {
+            color: var(--accent-pink);
+        }
+
+        .agent-card:nth-child(3) .metric-value {
+            color: var(--accent-green);
+        }
+
+        .agent-card:nth-child(4) .metric-value {
+            color: var(--accent-gold);
+        }
+
+        .agent-card:nth-child(5) .metric-value {
+            color: var(--accent-purple);
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .expandable-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .agent-card.expanded .expandable-details {
+            max-height: 300px;
+        }
+
+        .task-list {
+            list-style: none;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .task-list li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .task-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent-cyan);
+        }
+
+        .agent-card:nth-child(2) .task-list li::before {
+            color: var(--accent-pink);
+        }
+
+        .agent-card:nth-child(3) .task-list li::before {
+            color: var(--accent-green);
+        }
+
+        .agent-card:nth-child(4) .task-list li::before {
+            color: var(--accent-gold);
+        }
+
+        .agent-card:nth-child(5) .task-list li::before {
+            color: var(--accent-purple);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: fadeInDown 0.6s ease 0.2s both;
+        }
+
+        .section-divider {
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(180deg, var(--accent-cyan), transparent);
+            opacity: 0.5;
+        }
+
+        .tasks-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 48px;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+
+        .tasks-table thead {
+            background-color: rgba(0, 229, 255, 0.05);
+            border-top: 1px solid var(--accent-cyan);
+            border-bottom: 1px solid var(--accent-cyan);
+        }
+
+        .tasks-table th {
+            padding: 16px;
+            text-align: left;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+        }
+
+        .tasks-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .tasks-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .tasks-table tbody tr:hover {
+            background-color: rgba(0, 229, 255, 0.05);
+        }
+
+        .task-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .task-badge.pending {
+            background-color: rgba(251, 191, 36, 0.2);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .task-badge.active {
+            background-color: rgba(52, 211, 153, 0.2);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .task-badge.completed {
+            background-color: rgba(0, 229, 255, 0.2);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .activity-log {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            animation: fadeInUp 0.6s ease 0.4s both;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-timestamp {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+            white-space: nowrap;
+            min-width: 100px;
+        }
+
+        .log-content {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .log-agent {
+            color: var(--accent-pink);
+            font-weight: 600;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .agents-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-main">GIANT</div>
+            <div class="logo-sub">CTRL</div>
+        </div>
+        <div class="nav-items">
+            <div class="nav-item" title="Overview">⊞</div>
+            <div class="nav-item" title="Research">◎</div>
+            <div class="nav-item" title="Pipeline">▦</div>
+            <div class="nav-item" title="Performance">◈</div>
+            <div class="nav-item active" title="Agents">⚙</div>
+            <div class="nav-item" title="Clients">◉</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="header-title">AI AGENTS</h1>
+            <p class="header-subtitle">현재 활성 AI 에이전트 시스템 모니터링</p>
+        </div>
+
+        <!-- Agents Grid -->
+        <div class="agents-grid">
+            <!-- Agent 1: Content Strategist -->
+            <div class="agent-card" onclick="toggleExpand(this)">
+                <div class="agent-header">
+                    <div class="agent-icon">📊</div>
+                    <div class="agent-info">
+                        <h3>콘텐츠 전략가</h3>
+                        <div class="agent-status active">활성 상태</div>
+                    </div>
+                </div>
+                <p class="agent-description">트렌드 분석 및 콘텐츠 주제 제안</p>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>작업 진행률</span>
+                        <span>87%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 87%"></div>
+                    </div>
+                </div>
+                <div class="agent-metrics">
+                    <div class="metric">
+                        <div class="metric-value">42</div>
+                        <div class="metric-label">분석 완료</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">5</div>
+                        <div class="metric-label">대기 중</div>
+                    </div>
+                </div>
+                <div class="expandable-details">
+                    <ul class="task-list">
+                        <li>소셜 미디어 트렌드 분석</li>
+                        <li>경쟁사 콘텐츠 리뷰</li>
+                        <li>계절별 주제 제안</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Agent 2: Script Writer -->
+            <div class="agent-card" onclick="toggleExpand(this)">
+                <div class="agent-header">
+                    <div class="agent-icon">✍️</div>
+                    <div class="agent-info">
+                        <h3>스크립트 작성자</h3>
+                        <div class="agent-status active">활성 상태</div>
+                    </div>
+                </div>
+                <p class="agent-description">동영상 및 광고 스크립트 생성</p>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>작업 진행률</span>
+                        <span>73%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 73%"></div>
+                    </div>
+                </div>
+                <div class="agent-metrics">
+                    <div class="metric">
+                        <div class="metric-value">28</div>
+                        <div class="metric-label">스크립트 생성</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">11</div>
+                        <div class="metric-label">수정 대기</div>
+                    </div>
+                </div>
+                <div class="expandable-details">
+                    <ul class="task-list">
+                        <li>30초 광고 스크립트</li>
+                        <li>YouTube 긴 영상 대본</li>
+                        <li>TikTok 쇼츠 스크립트</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Agent 3: Performance Analyst -->
+            <div class="agent-card" onclick="toggleExpand(this)">
+                <div class="agent-header">
+                    <div class="agent-icon">📈</div>
+                    <div class="agent-info">
+                        <h3>성과 분석가</h3>
+                        <div class="agent-status active">활성 상태</div>
+                    </div>
+                </div>
+                <p class="agent-description">메트릭 추적 및 리포트 생성</p>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>작업 진행률</span>
+                        <span>94%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 94%"></div>
+                    </div>
+                </div>
+                <div class="agent-metrics">
+                    <div class="metric">
+                        <div class="metric-value">156</div>
+                        <div class="metric-label">데이터 포인트</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">8</div>
+                        <div class="metric-label">리포트</div>
+                    </div>
+                </div>
+                <div class="expandable-details">
+                    <ul class="task-list">
+                        <li>주간 성과 분석</li>
+                        <li>ROI 계산</li>
+                        <li>고객 참여 추적</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Agent 4: Trend Scout -->
+            <div class="agent-card" onclick="toggleExpand(this)">
+                <div class="agent-header">
+                    <div class="agent-icon">🔍</div>
+                    <div class="agent-info">
+                        <h3>트렌드 스카우트</h3>
+                        <div class="agent-status idle">유휴 상태</div>
+                    </div>
+                </div>
+                <p class="agent-description">경쟁사 활동 및 시장 트렌드 모니터링</p>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>작업 진행률</span>
+                        <span>68%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 68%"></div>
+                    </div>
+                </div>
+                <div class="agent-metrics">
+                    <div class="metric">
+                        <div class="metric-value">23</div>
+                        <div class="metric-label">트렌드 발견</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">7</div>
+                        <div class="metric-label">경고</div>
+                    </div>
+                </div>
+                <div class="expandable-details">
+                    <ul class="task-list">
+                        <li>경쟁사 캠페인 추적</li>
+                        <li>업계 뉴스 수집</li>
+                        <li>해시태그 분석</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Agent 5: Campaign Manager -->
+            <div class="agent-card" onclick="toggleExpand(this)">
+                <div class="agent-header">
+                    <div class="agent-icon">🎯</div>
+                    <div class="agent-info">
+                        <h3>캠페인 관리자</h3>
+                        <div class="agent-status active">활성 상태</div>
+                    </div>
+                </div>
+                <p class="agent-description">출시 타임라인 및 체크리스트 관리</p>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>작업 진행률</span>
+                        <span>81%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 81%"></div>
+                    </div>
+                </div>
+                <div class="agent-metrics">
+                    <div class="metric">
+                        <div class="metric-value">4</div>
+                        <div class="metric-label">활성 캠페인</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">18</div>
+                        <div class="metric-label">작업 항목</div>
+                    </div>
+                </div>
+                <div class="expandable-details">
+                    <ul class="task-list">
+                        <li>출시 일정표 작성</li>
+                        <li>팀 체크리스트 관리</li>
+                        <li>마일스톤 추적</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Table Section -->
+        <h2 class="section-title">
+            <span class="section-divider"></span>
+            활성 작업
+        </h2>
+
+        <table class="tasks-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">작업명</th>
+                    <th style="width: 20%;">담당 에이전트</th>
+                    <th style="width: 20%;">상태</th>
+                    <th style="width: 20%;">기한</th>
+                    <th style="width: 15%;">우선순위</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>명품 향수 라인 광고 스크립트</td>
+                    <td>스크립트 작성자</td>
+                    <td><span class="task-badge active">진행 중</span></td>
+                    <td>2026-04-20</td>
+                    <td style="color: var(--accent-red); font-weight: 600;">높음</td>
+                </tr>
+                <tr>
+                    <td>4월 성과 리포트 작성</td>
+                    <td>성과 분석가</td>
+                    <td><span class="task-badge completed">완료</span></td>
+                    <td>2026-04-15</td>
+                    <td style="color: var(--accent-green); font-weight: 600;">보통</td>
+                </tr>
+                <tr>
+                    <td>헤어 케어 제품 라인 트렌드</td>
+                    <td>콘텐츠 전략가</td>
+                    <td><span class="task-badge active">진행 중</span></td>
+                    <td>2026-04-18</td>
+                    <td style="color: var(--accent-gold); font-weight: 600;">보통</td>
+                </tr>
+                <tr>
+                    <td>경쟁사 분기 분석</td>
+                    <td>트렌드 스카우트</td>
+                    <td><span class="task-badge pending">대기 중</span></td>
+                    <td>2026-04-25</td>
+                    <td style="color: var(--accent-gold); font-weight: 600;">보통</td>
+                </tr>
+                <tr>
+                    <td>5월 캠페인 체크리스트</td>
+                    <td>캠페인 관리자</td>
+                    <td><span class="task-badge pending">대기 중</span></td>
+                    <td>2026-04-22</td>
+                    <td style="color: var(--accent-gold); font-weight: 600;">보통</td>
+                </tr>
+                <tr>
+                    <td>소셜 미디어 콘텐츠 달력</td>
+                    <td>콘텐츠 전략가</td>
+                    <td><span class="task-badge active">진행 중</span></td>
+                    <td>2026-04-19</td>
+                    <td style="color: var(--accent-red); font-weight: 600;">높음</td>
+                </tr>
+                <tr>
+                    <td>뷰티 인플루언서 협력 제안</td>
+                    <td>트렌드 스카우트</td>
+                    <td><span class="task-badge active">진행 중</span></td>
+                    <td>2026-04-23</td>
+                    <td style="color: var(--accent-gold); font-weight: 600;">보통</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Activity Log -->
+        <h2 class="section-title">
+            <span class="section-divider"></span>
+            최근 활동
+        </h2>
+
+        <div class="activity-log">
+            <div class="log-entry">
+                <div class="log-timestamp">14:32</div>
+                <div class="log-content">
+                    <span class="log-agent">성과 분석가</span>가 주간 성과 리포트를 생성했습니다
+                </div>
+            </div>
+            <div class="log-entry">
+                <div class="log-timestamp">13:15</div>
+                <div class="log-content">
+                    <span class="log-agent">스크립트 작성자</span>가 3개의 새로운 광고 스크립트를 완성했습니다
+                </div>
+            </div>
+            <div class="log-entry">
+                <div class="log-timestamp">12:47</div>
+                <div class="log-content">
+                    <span class="log-agent">캠페인 관리자</span>가 5월 캠페인 마일스톤을 업데이트했습니다
+                </div>
+            </div>
+            <div class="log-entry">
+                <div class="log-timestamp">11:23</div>
+                <div class="log-content">
+                    <span class="log-agent">콘텐츠 전략가</span>가 7개의 새로운 콘텐츠 주제를 제안했습니다
+                </div>
+            </div>
+            <div class="log-entry">
+                <div class="log-timestamp">10:05</div>
+                <div class="log-content">
+                    <span class="log-agent">트렌드 스카우트</span>가 뷰티 업계의 새로운 트렌드 경고를 발송했습니다
+                </div>
+            </div>
+            <div class="log-entry">
+                <div class="log-timestamp">09:30</div>
+                <div class="log-content">
+                    <span class="log-agent">성과 분석가</span>가 일일 성과 대시보드를 갱신했습니다
+                </div>
+            </div>
+            <div class="log-entry">
+                <div class="log-timestamp">08:45</div>
+                <div class="log-content">
+                    <span class="log-agent">콘텐츠 전략가</span>가 소셜 미디어 분석 결과를 저장했습니다
+                </div>
+            </div>
+            <div class="log-entry">
+                <div class="log-timestamp">08:10</div>
+                <div class="log-content">
+                    모든 에이전트 시스템이 정상적으로 시작되었습니다
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleExpand(card) {
+            card.classList.toggle('expanded');
+        }
+
+        // Stagger animation on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.agent-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

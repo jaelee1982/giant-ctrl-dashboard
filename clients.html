@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clients - Giant Korea Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --border-glow: #00e5ff;
+            --accent-cyan: #00e5ff;
+            --accent-gold: #fbbf24;
+            --accent-pink: #f472b6;
+            --accent-green: #34d399;
+            --accent-red: #ef4444;
+            --accent-purple: #a78bfa;
+            --text-primary: #f0f9ff;
+            --text-secondary: #cbd5e1;
+            --border-color: #1e293b;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(0deg, transparent 24%, rgba(0, 229, 255, 0.05) 25%, rgba(0, 229, 255, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 229, 255, 0.05) 75%, rgba(0, 229, 255, 0.05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(0, 229, 255, 0.05) 25%, rgba(0, 229, 255, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 229, 255, 0.05) 75%, rgba(0, 229, 255, 0.05) 76%, transparent 77%, transparent);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 62px;
+            height: 100vh;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .logo-main {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .logo-sub {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent-gold);
+        }
+
+        .nav-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            font-size: 18px;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+            color: var(--accent-cyan);
+        }
+
+        .nav-item.active {
+            background-color: var(--bg-card);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5), inset 0 0 15px rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+        }
+
+        .main-container {
+            margin-left: 62px;
+            padding: 32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 28px;
+            margin-bottom: 40px;
+        }
+
+        .client-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .client-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .client-card:nth-child(2)::before {
+            background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
+        }
+
+        .client-card:nth-child(3)::before {
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+        }
+
+        .client-card:nth-child(4)::before {
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-pink));
+        }
+
+        .client-card:nth-child(5)::before {
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+        }
+
+        .client-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.3), inset 0 0 20px rgba(0, 229, 255, 0.05);
+            transform: translateY(-4px);
+        }
+
+        .client-card:nth-child(2):hover {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 20px rgba(244, 114, 182, 0.3), inset 0 0 20px rgba(244, 114, 182, 0.05);
+        }
+
+        .client-card:nth-child(3):hover {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.3), inset 0 0 20px rgba(52, 211, 153, 0.05);
+        }
+
+        .client-card:nth-child(4):hover {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.3), inset 0 0 20px rgba(251, 191, 36, 0.05);
+        }
+
+        .client-card:nth-child(5):hover {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3), inset 0 0 20px rgba(167, 139, 250, 0.05);
+        }
+
+        .client-card:hover::before {
+            opacity: 1;
+        }
+
+        .client-header {
+            margin-bottom: 24px;
+        }
+
+        .client-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .client-category {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .phase-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .phase-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .progress-container {
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(0, 229, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .client-card:nth-child(2) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
+            box-shadow: 0 0 10px rgba(244, 114, 182, 0.5);
+        }
+
+        .client-card:nth-child(3) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+        }
+
+        .client-card:nth-child(4) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-pink));
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+
+        .client-card:nth-child(5) .progress-fill {
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
+        }
+
+        .tasks-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tasks-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            padding-left: 4px;
+        }
+
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--accent-cyan);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .client-card:nth-child(2) .task-checkbox {
+            border-color: var(--accent-pink);
+        }
+
+        .client-card:nth-child(3) .task-checkbox {
+            border-color: var(--accent-green);
+        }
+
+        .client-card:nth-child(4) .task-checkbox {
+            border-color: var(--accent-gold);
+        }
+
+        .client-card:nth-child(5) .task-checkbox {
+            border-color: var(--accent-purple);
+        }
+
+        .task-item.completed .task-checkbox {
+            background-color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        .client-card:nth-child(2) .task-item.completed .task-checkbox {
+            background-color: var(--accent-pink);
+            border-color: var(--accent-pink);
+        }
+
+        .client-card:nth-child(3) .task-item.completed .task-checkbox {
+            background-color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .client-card:nth-child(4) .task-item.completed .task-checkbox {
+            background-color: var(--accent-gold);
+            border-color: var(--accent-gold);
+        }
+
+        .client-card:nth-child(5) .task-item.completed .task-checkbox {
+            background-color: var(--accent-purple);
+            border-color: var(--accent-purple);
+        }
+
+        .task-checkbox::after {
+            content: '✓';
+            position: absolute;
+            color: var(--bg-primary);
+            font-size: 12px;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .task-item.completed .task-checkbox::after {
+            opacity: 1;
+        }
+
+        .task-text {
+            flex: 1;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .task-item.completed .task-text {
+            color: var(--text-secondary);
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .next-action {
+            background-color: rgba(0, 229, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 20px;
+        }
+
+        .client-card:nth-child(2) .next-action {
+            background-color: rgba(244, 114, 182, 0.1);
+            border-color: var(--accent-pink);
+        }
+
+        .client-card:nth-child(3) .next-action {
+            background-color: rgba(52, 211, 153, 0.1);
+            border-color: var(--accent-green);
+        }
+
+        .client-card:nth-child(4) .next-action {
+            background-color: rgba(251, 191, 36, 0.1);
+            border-color: var(--accent-gold);
+        }
+
+        .client-card:nth-child(5) .next-action {
+            background-color: rgba(167, 139, 250, 0.1);
+            border-color: var(--accent-purple);
+        }
+
+        .next-action-label {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent-cyan);
+            margin-bottom: 4px;
+        }
+
+        .client-card:nth-child(2) .next-action-label {
+            color: var(--accent-pink);
+        }
+
+        .client-card:nth-child(3) .next-action-label {
+            color: var(--accent-green);
+        }
+
+        .client-card:nth-child(4) .next-action-label {
+            color: var(--accent-gold);
+        }
+
+        .client-card:nth-child(5) .next-action-label {
+            color: var(--accent-purple);
+        }
+
+        .next-action-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .metric {
+            background-color: rgba(0, 229, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric:hover {
+            border-color: var(--accent-cyan);
+            background-color: rgba(0, 229, 255, 0.1);
+        }
+
+        .client-card:nth-child(2) .metric {
+            background-color: rgba(244, 114, 182, 0.05);
+        }
+
+        .client-card:nth-child(2) .metric:hover {
+            border-color: var(--accent-pink);
+            background-color: rgba(244, 114, 182, 0.1);
+        }
+
+        .client-card:nth-child(3) .metric {
+            background-color: rgba(52, 211, 153, 0.05);
+        }
+
+        .client-card:nth-child(3) .metric:hover {
+            border-color: var(--accent-green);
+            background-color: rgba(52, 211, 153, 0.1);
+        }
+
+        .client-card:nth-child(4) .metric {
+            background-color: rgba(251, 191, 36, 0.05);
+        }
+
+        .client-card:nth-child(4) .metric:hover {
+            border-color: var(--accent-gold);
+            background-color: rgba(251, 191, 36, 0.1);
+        }
+
+        .client-card:nth-child(5) .metric {
+            background-color: rgba(167, 139, 250, 0.05);
+        }
+
+        .client-card:nth-child(5) .metric:hover {
+            border-color: var(--accent-purple);
+            background-color: rgba(167, 139, 250, 0.1);
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+        }
+
+        .client-card:nth-child(2) .metric-value {
+            color: var(--accent-pink);
+        }
+
+        .client-card:nth-child(3) .metric-value {
+            color: var(--accent-green);
+        }
+
+        .client-card:nth-child(4) .metric-value {
+            color: var(--accent-gold);
+        }
+
+        .client-card:nth-child(5) .metric-value {
+            color: var(--accent-purple);
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 6px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .clients-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-main">GIANT</div>
+            <div class="logo-sub">CTRL</div>
+        </div>
+        <div class="nav-items">
+            <div class="nav-item" title="Overview">⊞</div>
+            <div class="nav-item" title="Research">◎</div>
+            <div class="nav-item" title="Pipeline">▦</div>
+            <div class="nav-item" title="Performance">◈</div>
+            <div class="nav-item" title="Agents">⚙</div>
+            <div class="nav-item active" title="Clients">◉</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header">
+            <h1 class="header-title">CLIENTS</h1>
+            <p class="header-subtitle">Giant Korea 브랜드 포트폴리오 및 캠페인 관리</p>
+        </div>
+
+        <!-- Clients Grid -->
+        <div class="clients-grid">
+            <!-- Client 1: Giant Fragrance -->
+            <div class="client-card">
+                <div class="client-header">
+                    <h2 class="client-name">Giant Fragrance</h2>
+                    <p class="client-category">향수 라인</p>
+                </div>
+
+                <div class="phase-section">
+                    <div class="phase-title">프로젝트 진행도</div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>완료율</span>
+                            <span>68%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 68%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tasks-section">
+                    <div class="tasks-title">캠페인 체크리스트</div>
+                    <ul class="task-list">
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">향수 라인 브리프 작성</span>
+                        </li>
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">타겟 오디언스 분석</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">광고 크리에이티브 제작</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">인플루언서 협력 체결</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="next-action">
+                    <div class="next-action-label">다음 단계</div>
+                    <div class="next-action-text">광고 크리에이티브 최종 승인 (2026-04-18)</div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">12</div>
+                        <div class="metric-label">콘텐츠</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">84K</div>
+                        <div class="metric-label">도달</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client 2: Giant Hair -->
+            <div class="client-card">
+                <div class="client-header">
+                    <h2 class="client-name">Giant Hair</h2>
+                    <p class="client-category">헤어 라인</p>
+                </div>
+
+                <div class="phase-section">
+                    <div class="phase-title">프로젝트 진행도</div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>완료율</span>
+                            <span>81%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 81%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tasks-section">
+                    <div class="tasks-title">캠페인 체크리스트</div>
+                    <ul class="task-list">
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">제품 런칭 계획 수립</span>
+                        </li>
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">소셜 미디어 전략 개발</span>
+                        </li>
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">비디오 콘텐츠 촬영</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">캠페인 성과 분석</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="next-action">
+                    <div class="next-action-label">다음 단계</div>
+                    <div class="next-action-text">성과 지표 종합 리포트 작성 (2026-04-20)</div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">18</div>
+                        <div class="metric-label">콘텐츠</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">156K</div>
+                        <div class="metric-label">도달</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client 3: Giant Global -->
+            <div class="client-card">
+                <div class="client-header">
+                    <h2 class="client-name">Giant Global</h2>
+                    <p class="client-category">글로벌 캠페인</p>
+                </div>
+
+                <div class="phase-section">
+                    <div class="phase-title">프로젝트 진행도</div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>완료율</span>
+                            <span>52%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 52%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tasks-section">
+                    <div class="tasks-title">캠페인 체크리스트</div>
+                    <ul class="task-list">
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">글로벌 시장 조사</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">다국어 콘텐츠 제작</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">글로벌 파트너십 구축</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">국가별 캠페인 최적화</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="next-action">
+                    <div class="next-action-label">다음 단계</div>
+                    <div class="next-action-text">다국어 콘텐츠 번역 및 로컬라이제이션 (2026-04-25)</div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">8</div>
+                        <div class="metric-label">지역</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">245K</div>
+                        <div class="metric-label">도달</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client 4: Giant Japan -->
+            <div class="client-card">
+                <div class="client-header">
+                    <h2 class="client-name">Giant Japan</h2>
+                    <p class="client-category">일본 시장</p>
+                </div>
+
+                <div class="phase-section">
+                    <div class="phase-title">프로젝트 진행도</div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>완료율</span>
+                            <span>76%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 76%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tasks-section">
+                    <div class="tasks-title">캠페인 체크리스트</div>
+                    <ul class="task-list">
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">일본 시장 진입 전략</span>
+                        </li>
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">로컬 인플루언서 모집</span>
+                        </li>
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">일본어 콘텐츠 제작</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">일본 매체 광고 계획</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="next-action">
+                    <div class="next-action-label">다음 단계</div>
+                    <div class="next-action-text">일본 매체 광고 배치 및 성과 모니터링 (2026-04-22)</div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">15</div>
+                        <div class="metric-label">콘텐츠</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">128K</div>
+                        <div class="metric-label">도달</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client 5: Giant US -->
+            <div class="client-card">
+                <div class="client-header">
+                    <h2 class="client-name">Giant US</h2>
+                    <p class="client-category">미국 시장</p>
+                </div>
+
+                <div class="phase-section">
+                    <div class="phase-title">프로젝트 진행도</div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>완료율</span>
+                            <span>59%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 59%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tasks-section">
+                    <div class="tasks-title">캠페인 체크리스트</div>
+                    <ul class="task-list">
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">미국 시장 분석</span>
+                        </li>
+                        <li class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">브랜드 포지셔닝 전략</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">미국 인플루언서 파트너십</span>
+                        </li>
+                        <li class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <span class="task-text">미국 온라인 광고 집행</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="next-action">
+                    <div class="next-action-label">다음 단계</div>
+                    <div class="next-action-text">미국 인플루언서 계약 및 콘텐츠 제작 (2026-04-28)</div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">10</div>
+                        <div class="metric-label">콘텐츠</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">95K</div>
+                        <div class="metric-label">도달</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTask(element) {
+            element.classList.toggle('completed');
+        }
+
+        // Stagger animation on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.client-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

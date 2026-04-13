@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIANT CTRL — AI Operations Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-card: rgba(17, 24, 39, 0.85);
+  --bg-card-hover: rgba(24, 34, 56, 0.95);
+  --border-glow: #00e5ff;
+  --border-subtle: rgba(0, 229, 255, 0.15);
+  --accent-cyan: #00e5ff;
+  --accent-gold: #fbbf24;
+  --accent-pink: #f472b6;
+  --accent-green: #34d399;
+  --accent-red: #ef4444;
+  --accent-purple: #a78bfa;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --font-heading: 'Orbitron', sans-serif;
+  --font-data: 'JetBrains Mono', monospace;
+  --font-body: 'Outfit', sans-serif;
+  --nav-width: 62px;
+  --feed-width: 272px;
+  --glow-cyan: 0 0 20px rgba(0, 229, 255, 0.3);
+  --glow-gold: 0 0 20px rgba(251, 191, 36, 0.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV SIDEBAR */
+.nav-sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: var(--nav-width);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 16px 0; gap: 8px; z-index: 100;
+}
+
+.nav-logo {
+  font-family: var(--font-heading);
+  font-size: 10px;
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.nav-logo span { display: block; font-size: 7px; color: var(--text-muted); letter-spacing: 1px; }
+
+.nav-item {
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  position: relative;
+}
+
+.nav-item:hover { color: var(--accent-cyan); background: rgba(0,229,255,0.08); }
+.nav-item.active {
+  color: var(--accent-cyan);
+  background: rgba(0,229,255,0.12);
+  box-shadow: inset 3px 0 0 var(--accent-cyan);
+}
+
+.nav-item .tooltip {
+  position: absolute; left: 52px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.nav-item:hover .tooltip { opacity: 1; }
+
+/* MAIN LAYOUT */
+.main-content {
+  margin-left: var(--nav-width);
+  margin-right: var(--feed-width);
+  padding: 24px 28px;
+  position: relative; z-index: 1;
+}
+
+/* HEADER */
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--accent-cyan);
+}
+
+.header h1 small {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0;
+  margin-left: 12px;
+  font-weight: 400;
+}
+
+.header-actions { display: flex; gap: 10px; align-items: center; }
+
+.btn {
+  font-family: var(--font-body);
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn:hover { border-color: var(--accent-cyan); box-shadow: var(--glow-cyan); }
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(0,229,255,0.05));
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.timestamp {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* BRIEFING BANNER */
+.briefing {
+  background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(251,191,36,0.05));
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  animation: fadeUp 0.6s ease-out;
+}
+
+.briefing-item label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.briefing-item .value {
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.briefing-item .value .highlight {
+  color: var(--accent-cyan);
+}
+
+/* SOCIAL CARDS */
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title .line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.social-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 18px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.social-card:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: var(--glow-cyan);
+  transform: translateY(-2px);
+}
+
+.social-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-cyan), transparent);
+}
+
+.social-card.instagram::after { background: linear-gradient(90deg, var(--accent-pink), transparent); }
+.social-card.x-twitter::after { background: linear-gradient(90deg, var(--text-primary), transparent); }
+.social-card.youtube::after { background: linear-gradient(90deg, var(--accent-red), transparent); }
+
+.social-card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px;
+}
+
+.social-card-header h3 {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.live-badge {
+  font-family: var(--font-data);
+  font-size: 9px;
+  color: var(--accent-green);
+  display: flex; align-items: center; gap: 4px;
+}
+
+.live-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.social-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.metric {
+  background: rgba(0,0,0,0.2);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.metric label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.metric .num {
+  font-family: var(--font-data);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.metric .change {
+  font-family: var(--font-data);
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+.change.up { color: var(--accent-green); }
+.change.down { color: var(--accent-red); }
+
+.sparkline-container {
+  margin-top: 12px;
+  height: 40px;
+}
+
+.sparkline-container svg { width: 100%; height: 40px; }
+
+/* PRODUCT PIPELINE KANBAN */
+.kanban-mini {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.kanban-col {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 140px;
+}
+
+.kanban-col-title {
+  font-family: var(--font-heading);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kanban-col-title .count {
+  background: rgba(0,229,255,0.15);
+  color: var(--accent-cyan);
+  font-family: var(--font-data);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.kanban-card {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: grab;
+  transition: all 0.2s;
+}
+
+.kanban-card:hover {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+}
+
+.kanban-card .tag {
+  font-family: var(--font-data);
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.tag-fragrance { background: rgba(251,191,36,0.2); color: var(--accent-gold); }
+.tag-hair { background: rgba(164,139,250,0.2); color: var(--accent-purple); }
+.tag-campaign { background: rgba(0,229,255,0.2); color: var(--accent-cyan); }
+
+/* AI AGENTS */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.agent-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.agent-card:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+.agent-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 8px;
+  font-size: 16px;
+}
+
+.agent-card h4 {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.agent-card .agent-status {
+  font-family: var(--font-data);
+  font-size: 9px;
+  margin-bottom: 8px;
+}
+
+.agent-status.running { color: var(--accent-green); }
+.agent-status.idle { color: var(--text-muted); }
+.agent-status.queued { color: var(--accent-gold); }
+
+.progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar .fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s;
+}
+
+.fill-cyan { background: var(--accent-cyan); }
+.fill-green { background: var(--accent-green); }
+.fill-gold { background: var(--accent-gold); }
+.fill-pink { background: var(--accent-pink); }
+
+/* SOP LIBRARY */
+.sop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.sop-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.sop-card:hover {
+  border-color: var(--accent-gold);
+  box-shadow: var(--glow-gold);
+}
+
+.sop-card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.sop-card p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.sop-card .sop-btn {
+  font-family: var(--font-data);
+  font-size: 10px;
+  color: var(--accent-gold);
+  background: rgba(251,191,36,0.1);
+  border: 1px solid rgba(251,191,36,0.3);
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sop-card .sop-btn:hover {
+  background: rgba(251,191,36,0.2);
+}
+
+/* LIVE FEED */
+.live-feed {
+  position: fixed; right: 0; top: 0; bottom: 0;
+  width: var(--feed-width);
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border-subtle);
+  padding: 20px 16px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.feed-title {
+  font-family: var(--font-heading);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.feed-item {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  animation: fadeUp 0.4s ease-out;
+}
+
+.feed-item .feed-time {
+  font-family: var(--font-data);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.feed-item .feed-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.feed-item .feed-text strong {
+  color: var(--accent-cyan);
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.fade-up { animation: fadeUp 0.6s ease-out both; }
+.fade-up-1 { animation-delay: 0.05s; }
+.fade-up-2 { animation-delay: 0.1s; }
+.fade-up-3 { animation-delay: 0.15s; }
+.fade-up-4 { animation-delay: 0.2s; }
+.fade-up-5 { animation-delay: 0.25s; }
+.fade-up-6 { animation-delay: 0.3s; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.4); }
+</style>
+</head>
+<body>
+
+<!-- NAV SIDEBAR -->
+<nav class="nav-sidebar">
+  <div class="nav-logo">GIANT<span>CTRL</span></div>
+  <a class="nav-item active" href="ai-dashboard.html">⊞<span class="tooltip">Overview</span></a>
+  <a class="nav-item" href="research.html">◎<span class="tooltip">Research</span></a>
+  <a class="nav-item" href="pipeline.html">▦<span class="tooltip">Pipeline</span></a>
+  <a class="nav-item" href="performance.html">◈<span class="tooltip">Performance</span></a>
+  <a class="nav-item" href="agents.html">⚙<span class="tooltip">Agents</span></a>
+  <a class="nav-item" href="clients.html">◉<span class="tooltip">Clients</span></a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+  <!-- HEADER -->
+  <div class="header fade-up">
+    <h1>COMMAND CENTER <small>Giant Korea Operations</small></h1>
+    <div class="header-actions">
+      <span class="timestamp" id="lastRefresh">Last refresh: --</span>
+      <button class="btn btn-primary" onclick="refreshData()">↻ Refresh Live Data</button>
+    </div>
+  </div>
+
+  <!-- TODAY'S BRIEFING -->
+  <div class="briefing fade-up fade-up-1">
+    <div class="briefing-item">
+      <label>오늘 예정 포스팅</label>
+      <div class="value"><span class="highlight">3</span> 콘텐츠 (IG 2, YT 1)</div>
+    </div>
+    <div class="briefing-item">
+      <label>대기 중 스크립트</label>
+      <div class="value"><span class="highlight">2</span> 편 (헤어 캠페인, 향수 리뷰)</div>
+    </div>
+    <div class="briefing-item">
+      <label>Top 퍼포먼스</label>
+      <div class="value">IG Reel <span class="highlight">127K</span> views · 8.2% ER</div>
+    </div>
+  </div>
+
+  <!-- SOCIAL PERFORMANCE -->
+  <div class="section-title fade-up fade-up-2">SOCIAL PERFORMANCE <span class="line"></span></div>
+  <div class="social-grid fade-up fade-up-2">
+
+    <!-- INSTAGRAM -->
+    <div class="social-card instagram">
+      <div class="social-card-header">
+        <h3>📸 Instagram</h3>
+        <div class="live-badge">DEMO</div>
+      </div>
+      <div class="social-metrics">
+        <div class="metric">
+          <label>Followers</label>
+          <div class="num">48.2K</div>
+        </div>
+        <div class="metric">
+          <label>Eng. Rate</label>
+          <div class="num">5.1%<span class="change up">↑0.3</span></div>
+        </div>
+        <div class="metric">
+          <label>Reach (7d)</label>
+          <div class="num">312K</div>
+        </div>
+        <div class="metric">
+          <label>Posts (30d)</label>
+          <div class="num">24</div>
+        </div>
+      </div>
+      <div class="sparkline-container">
+        <svg viewBox="0 0 200 40"><polyline points="0,35 30,28 60,30 90,18 120,22 150,12 180,15 200,8" fill="none" stroke="#f472b6" stroke-width="2" opacity="0.7"/></svg>
+      </div>
+    </div>
+
+    <!-- X (TWITTER) -->
+    <div class="social-card x-twitter">
+      <div class="social-card-header">
+        <h3>𝕏 X (Twitter)</h3>
+        <div class="live-badge">DEMO</div>
+      </div>
+      <div class="social-metrics">
+        <div class="metric">
+          <label>Followers</label>
+          <div class="num">12.8K</div>
+        </div>
+        <div class="metric">
+          <label>Impressions</label>
+          <div class="num">89K<span class="change up">↑12%</span></div>
+        </div>
+        <div class="metric">
+          <label>Mentions</label>
+          <div class="num">142</div>
+        </div>
+        <div class="metric">
+          <label>Link Clicks</label>
+          <div class="num">1.2K</div>
+        </div>
+      </div>
+      <div class="sparkline-container">
+        <svg viewBox="0 0 200 40"><polyline points="0,30 30,25 60,32 90,20 120,18 150,22 180,10 200,14" fill="none" stroke="#f1f5f9" stroke-width="2" opacity="0.5"/></svg>
+      </div>
+    </div>
+
+    <!-- YOUTUBE -->
+    <div class="social-card youtube">
+      <div class="social-card-header">
+        <h3>▶ YouTube</h3>
+        <div class="live-badge">DEMO</div>
+      </div>
+      <div class="social-metrics">
+        <div class="metric">
+          <label>Subscribers</label>
+          <div class="num">8.4K</div>
+        </div>
+        <div class="metric">
+          <label>Views (30d)</label>
+          <div class="num">156K<span class="change up">↑18%</span></div>
+        </div>
+        <div class="metric">
+          <label>Watch Time</label>
+          <div class="num">4.2K hr</div>
+        </div>
+        <div class="metric">
+          <label>CTR</label>
+          <div class="num">6.8%</div>
+        </div>
+      </div>
+      <div class="sparkline-container">
+        <svg viewBox="0 0 200 40"><polyline points="0,38 30,32 60,28 90,25 120,30 150,15 180,18 200,10" fill="none" stroke="#ef4444" stroke-width="2" opacity="0.7"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI TEAM -->
+  <div class="section-title fade-up fade-up-3">AI AGENT TEAM <span class="line"></span></div>
+  <div class="agents-grid fade-up fade-up-3">
+    <div class="agent-card">
+      <div class="agent-icon" style="background:rgba(0,229,255,0.15)">🧠</div>
+      <h4>Content Strategist</h4>
+      <div class="agent-status running">● RUNNING</div>
+      <div class="progress-bar"><div class="fill fill-cyan" style="width:72%"></div></div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-icon" style="background:rgba(251,191,36,0.15)">✍️</div>
+      <h4>Script Writer</h4>
+      <div class="agent-status running">● RUNNING</div>
+      <div class="progress-bar"><div class="fill fill-gold" style="width:45%"></div></div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-icon" style="background:rgba(244,114,182,0.15)">📊</div>
+      <h4>Performance Analyst</h4>
+      <div class="agent-status idle">○ IDLE</div>
+      <div class="progress-bar"><div class="fill fill-pink" style="width:0%"></div></div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-icon" style="background:rgba(52,211,153,0.15)">🔍</div>
+      <h4>Trend Scout</h4>
+      <div class="agent-status queued">◐ QUEUED</div>
+      <div class="progress-bar"><div class="fill fill-green" style="width:15%"></div></div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-icon" style="background:rgba(167,139,250,0.15)">📋</div>
+      <h4>Campaign Manager</h4>
+      <div class="agent-status running">● RUNNING</div>
+      <div class="progress-bar"><div class="fill fill-cyan" style="width:88%"></div></div>
+    </div>
+  </div>
+
+  <!-- CONTENT PIPELINE MINI-KANBAN -->
+  <div class="section-title fade-up fade-up-4">CONTENT PIPELINE <span class="line"></span></div>
+  <div class="kanban-mini fade-up fade-up-4">
+    <div class="kanban-col">
+      <div class="kanban-col-title">Ideas <span class="count">3</span></div>
+      <div class="kanban-card">여름 향수 트렌드 숏폼<span class="tag tag-fragrance">FRAGRANCE</span></div>
+      <div class="kanban-card">헤어 루틴 ASMR<span class="tag tag-hair">HAIR</span></div>
+      <div class="kanban-card">신제품 언박싱 릴스<span class="tag tag-campaign">CAMPAIGN</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-title">Scripting <span class="count">2</span></div>
+      <div class="kanban-card">향수 레이어링 가이드<span class="tag tag-fragrance">FRAGRANCE</span></div>
+      <div class="kanban-card">두피 케어 비포/애프터<span class="tag tag-hair">HAIR</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-title">Editing <span class="count">2</span></div>
+      <div class="kanban-card">일본 한정판 리뷰<span class="tag tag-fragrance">FRAGRANCE</span></div>
+      <div class="kanban-card">미국 론칭 티저<span class="tag tag-campaign">CAMPAIGN</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-title">Scheduled <span class="count">1</span></div>
+      <div class="kanban-card">IG Reel: 데일리 향수 추천<span class="tag tag-fragrance">FRAGRANCE</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-title">Published <span class="count">2</span></div>
+      <div class="kanban-card">YT: 향수 Top 5 가이드<span class="tag tag-fragrance">FRAGRANCE</span></div>
+      <div class="kanban-card">IG: 헤어 스타일링 팁<span class="tag tag-hair">HAIR</span></div>
+    </div>
+  </div>
+
+  <!-- SOP LIBRARY -->
+  <div class="section-title fade-up fade-up-5">SOP & AUTOMATIONS <span class="line"></span></div>
+  <div class="sop-grid fade-up fade-up-5">
+    <div class="sop-card">
+      <h4>📝 콘텐츠 제작 SOP</h4>
+      <p>아이디어 → 스크립트 → 촬영 → 편집 → 발행 자동화 플로우</p>
+      <button class="sop-btn">▶ RUN</button>
+    </div>
+    <div class="sop-card">
+      <h4>📊 주간 퍼포먼스 리포트</h4>
+      <p>3개 플랫폼 통합 성과 분석 + 인사이트 자동 생성</p>
+      <button class="sop-btn">▶ RUN</button>
+    </div>
+    <div class="sop-card">
+      <h4>🔄 크로스 플랫폼 리퍼포즈</h4>
+      <p>YT → IG Reel → X Thread 자동 변환 파이프라인</p>
+      <button class="sop-btn">▶ RUN</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- LIVE ACTIVITY FEED -->
+<aside class="live-feed">
+  <div class="feed-title">LIVE ACTIVITY</div>
+  <div class="feed-item">
+    <div class="feed-time">2분 전</div>
+    <div class="feed-text"><strong>Content Strategist</strong>가 '여름 향수 트렌드' 분석 완료</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">8분 전</div>
+    <div class="feed-text"><strong>IG Reel</strong> '데일리 향수 추천' 스케줄 등록 완료 (오후 6시)</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">15분 전</div>
+    <div class="feed-text"><strong>Script Writer</strong>가 '향수 레이어링 가이드' 초안 생성 중</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">22분 전</div>
+    <div class="feed-text"><strong>YouTube</strong> '향수 Top 5' 조회수 <strong>12.4K</strong> 돌파</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">35분 전</div>
+    <div class="feed-text"><strong>Trend Scout</strong>가 일본 시장 향수 트렌드 데이터 수집 시작</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">42분 전</div>
+    <div class="feed-text"><strong>Campaign Manager</strong>가 미국 론칭 캠페인 체크리스트 업데이트</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">1시간 전</div>
+    <div class="feed-text"><strong>Performance Analyst</strong>가 주간 ER 분석 리포트 생성 완료</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">1시간 전</div>
+    <div class="feed-text"><strong>X (Twitter)</strong> 브랜드 멘션 <strong>+23%</strong> 주간 증가</div>
+  </div>
+  <div class="feed-item">
+    <div class="feed-time">2시간 전</div>
+    <div class="feed-text"><strong>Instagram</strong> 스토리 도달률 <strong>41K</strong> 기록</div>
+  </div>
+</aside>
+
+<script>
+// ========== INSTAGRAM via PROXY (CORS-free) ==========
+async function fetchInstagramData() {
+  try {
+    const res = await fetch('/api/instagram');
+    const json = await res.json();
+    if (json.error) throw new Error(json.error);
+
+    const p = json.profile;
+    const media = json.media || [];
+
+    // Engagement & sparkline 계산
+    let totalEng = 0, totalImp = 0;
+    const postViews = [];
+    media.forEach(m => {
+      const eng = (m.like_count || 0) + (m.comments_count || 0);
+      totalEng += eng;
+      totalImp += m.impressions || 0;
+      postViews.push(m.impressions || m.reach || eng * 15);
+    });
+
+    const avgER = totalImp > 0
+      ? ((totalEng / totalImp) * 100).toFixed(1)
+      : ((totalEng / (p.followers_count || 1) / (media.length || 1)) * 100).toFixed(1);
+
+    // 30일 reach 합산
+    let totalReach = 0;
+    const reachVals = json.accountInsights?.reach;
+    if (reachVals) reachVals.forEach(v => totalReach += v.value);
+
+    return {
+      username: p.username,
+      followers: p.followers_count,
+      mediaCount: p.media_count,
+      engagementRate: avgER,
+      reach30d: totalReach,
+      recentPosts: media,
+      sparklineData: postViews.slice(0, 7).reverse(),
+      fetchedAt: json.fetchedAt,
+    };
+  } catch (err) {
+    console.error('[IG Proxy Error]', err.message);
+    return { error: err.message };
+  }
+}
+
+// ========== UPDATE DASHBOARD UI ==========
+function formatNumber(num) {
+  if (!num) return '0';
+  if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+  if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+  return num.toString();
+}
+
+function updateInstagramCard(data) {
+  if (!data || data.error) {
+    console.warn('[IG]', data?.error || 'No data');
+    return;
+  }
+
+  const card = document.querySelector('.social-card.instagram');
+  if (!card) return;
+
+  // Update metrics
+  const metrics = card.querySelectorAll('.metric .num');
+  if (metrics[0]) metrics[0].textContent = formatNumber(data.followers);
+  if (metrics[1]) metrics[1].innerHTML = data.engagementRate + '%';
+  if (metrics[2]) metrics[2].textContent = formatNumber(data.reach30d || 0);
+  if (metrics[3]) metrics[3].textContent = data.recentPosts?.length || 0;
+
+  // Update live badge → LIVE
+  const badge = card.querySelector('.live-badge');
+  if (badge) {
+    badge.innerHTML = '<span style="display:inline-block;width:6px;height:6px;background:#34d399;border-radius:50%;margin-right:4px;animation:pulse 2s infinite"></span>LIVE';
+  }
+
+  // Update sparkline
+  if (data.sparklineData?.length > 1) {
+    const svg = card.querySelector('.sparkline-container svg');
+    if (svg) {
+      const max = Math.max(...data.sparklineData);
+      const min = Math.min(...data.sparklineData);
+      const range = max - min || 1;
+      const w = 200, h = 40;
+      const points = data.sparklineData.map((v, i) => {
+        const x = (i / (data.sparklineData.length - 1)) * w;
+        const y = h - ((v - min) / range) * (h - 4) - 2;
+        return `${x},${y}`;
+      }).join(' ');
+      svg.innerHTML = `<polyline points="${points}" fill="none" stroke="#f472b6" stroke-width="2" opacity="0.7"/>`;
+    }
+  }
+
+  // Cache
+  localStorage.setItem('ctrl_ig_data', JSON.stringify({ data, ts: Date.now() }));
+}
+
+// ========== REFRESH ==========
+async function refreshData() {
+  const now = new Date();
+  const ts = now.toLocaleString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  document.getElementById('lastRefresh').textContent = 'Refreshing...';
+
+  const igCard = document.querySelector('.social-card.instagram');
+  if (igCard) igCard.style.opacity = '0.5';
+
+  try {
+    const igData = await fetchInstagramData();
+    updateInstagramCard(igData);
+  } catch (err) {
+    console.error('[Refresh Error]', err);
+  } finally {
+    if (igCard) igCard.style.opacity = '1';
+    document.getElementById('lastRefresh').textContent = 'Last refresh: ' + ts;
+    localStorage.setItem('ctrl_last_refresh', ts);
+  }
+}
+
+// ========== INIT ==========
+(function init() {
+  const cached = localStorage.getItem('ctrl_last_refresh');
+  document.getElementById('lastRefresh').textContent = cached
+    ? 'Last refresh: ' + cached
+    : 'Last refresh: --';
+
+  // 캐시된 IG 데이터 (1시간 미만이면 사용)
+  const cachedIG = localStorage.getItem('ctrl_ig_data');
+  if (cachedIG) {
+    try {
+      const { data, ts } = JSON.parse(cachedIG);
+      if (Date.now() - ts < 3600000) updateInstagramCard(data);
+    } catch(e) {}
+  }
+
+  // 자동 새로고침
+  refreshData();
+})();
+</script>
+
+</body>
+</html>

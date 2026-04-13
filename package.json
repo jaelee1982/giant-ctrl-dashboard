@@ -1,0 +1,12 @@
+{
+  "name": "giant-ctrl-dashboard",
+  "version": "1.0.0",
+  "description": "GIANT CTRL — AI Operations Dashboard",
+  "main": "proxy.js",
+  "scripts": {
+    "start": "node proxy.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
